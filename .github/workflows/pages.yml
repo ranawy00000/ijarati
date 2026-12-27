@@ -18,7 +18,15 @@ jobs:
       - name: Unpack site
         run: |
           mkdir -p site
-          unzip -o site.zip -d site
+          ZIP=$(ls -1 *.zip | sort | head -1)
+          echo "using $ZIP"
+          unzip -o "$ZIP" -d site
+          mkdir -p site/pyodide
+          BASE=https://cdn.jsdelivr.net/pyodide/v0.26.4/full
+          for f in pyodide.js pyodide.asm.js pyodide.asm.wasm python_stdlib.zip pyodide-lock.json sqlite3-1.0.0.zip; do
+            curl -fsSL -o "site/pyodide/$f" "$BASE/$f"
+          done
+          ls -la site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
